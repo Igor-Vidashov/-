@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Валидация форм - Полная регистрация</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2ed573 0%, #1dd1a1 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            position: relative;
+        }
+
+        .form-title {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #2ed573;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(46, 213, 115, 0.1);
+        }
+
+        .form-control.error {
+            border-color: #ff4757;
+        }
+
+        .form-control.success {
+            border-color: #2ed573;
+        }
+
+        .error-message {
+            color: #ff4757;
+            font-size: 13px;
+            margin-top: 5px;
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .form-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .btn {
+            padding: 14px 32px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #2ed573 0%, #1dd1a1 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(46, 213, 115, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f1f2f6;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #dfe4ea;
+        }
+
+        .success-message {
+            background: #2ed573;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        .name-examples {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+            font-style: italic;
+            display: none;
+        }
+
+        .valid-name-example {
+            color: #2ed573;
+        }
+
+        .invalid-name-example {
+            color: #ff4757;
+        }
+
+        .name-format-requirements {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+            border-left: 4px solid #2ed573;
+        }
+
+        .name-format-requirements h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .name-format-requirements ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        .name-format-requirements li {
+            margin-bottom: 5px;
+            padding-left: 20px;
+            position: relative;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .name-format-requirements li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #2ed573;
+            font-weight: bold;
+        }
+
+        .name-hint {
+            position: absolute;
+            right: 10px;
+            top: 40px;
+            background: #2ed573;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+
+        .name-hint.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .password-strength {
+            height: 4px;
+            background: #e0e0e0;
+            border-radius: 2px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+
+        .strength-meter {
+            height: 100%;
+            width: 0;
+            transition: all 0.3s ease;
+        }
+
+        .strength-weak {
+            background: #ff4757;
+            width: 33%;
+        }
+
+        .strength-medium {
+            background: #ffa502;
+            width: 66%;
+        }
+
+        .strength-strong {
+            background: #2ed573;
+            width: 100%;
+        }
+
+        .character-count {
+            text-align: right;
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .character-count.warning {
+            color: #ffa502;
+        }
+
+        .character-count.error {
+            color: #ff4757;
+        }
+
+        .registration-success {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .registration-success.show {
+            display: flex;
+        }
+
+        .success-card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            animation: scaleIn 0.5s ease;
+        }
+
+        .success-icon {
+            font-size: 60px;
+            color: #2ed573;
+            margin-bottom: 20px;
+        }
+
+        .success-title {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .success-text {
+            color: #666;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .user-data {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .user-data-item {
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .user-data-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .data-label {
+            font-weight: 500;
+            color: #555;
+        }
+
+        .data-value {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .success-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 25px;
+        }
+
+        .btn-success {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-continue {
+            background: linear-gradient(135deg, #2ed573 0%, #1dd1a1 100%);
+            color: white;
+        }
+
+        .btn-continue:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(46, 213, 115, 0.3);
+        }
+
+        .btn-close {
+            background: #f1f2f6;
+            color: #333;
+        }
+
+        .btn-close:hover {
+            background: #dfe4ea;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 30px 20px;
+            }
+            
+            .form-footer {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            .success-card {
+                padding: 30px 20px;
+            }
+            
+            .success-actions {
+                flex-direction: column;
+            }
+            
+            .btn-success {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="form-title">Регистрация аккаунта</h1>
+        
+        <div id="successMessage" class="success-message">
+            ✅ Данные успешно отправлены!
+        </div>
+        
+        <div class="name-format-requirements">
+            <h3>Формат имени должен соответствовать:</h3>
+            <ul>
+                <li>Любое имя на любом языке (John, Maria, 山田, محمد)</li>
+                <li>Возможна фамилия через пробел (John Smith)</li>
+                <li>Возможно отчество через пробел (Ivan Ivanovich)</li>
+                <li>Допускается двойное имя через дефис (Anna-Maria)</li>
+                <li>Первая буква должна быть заглавной</li>
+                <li>Недопустимы цифры и специальные символы</li>
+            </ul>
+        </div>
+        
+        <form id="registrationForm" novalidate>
+            <!-- Имя -->
+            <div class="form-group">
+                <label class="form-label" for="name">Полное имя *</label>
+                <input 
+                    type="text" 
+                    id="name" 
+                    class="form-control" 
+                    placeholder="Пример: John, Anna-Maria, Сергей Петров, محمد علي"
+                    required
+                    minlength="2"
+                    maxlength="50">
+                <div class="error-message" id="nameError">
+                    Имя должно содержать от 2 до 50 символов, без цифр и специальных символов
+                </div>
+                <div class="name-examples">
+                    <span class="valid-name-example">✓ Правильно: John, Maria, 山田, محمد علي</span><br>
+                    <span class="invalid-name-example">✗ Неправильно: 123, User123, A, @name</span>
+                </div>
+                <div class="character-count" id="nameCount">0/50</div>
+                <div class="name-hint" id="nameHint">
+                    Используйте буквы любого языка
+                </div>
+            </div>
+            
+            <!-- Email -->
+            <div class="form-group">
+                <label class="form-label" for="email">Email *</label>
+                <input 
+                    type="email" 
+                    id="email" 
+                    class="form-control" 
+                    placeholder="example@gmail.com"
+                    required>
+                <div class="error-message" id="emailError">
+                    Введите корректный email адрес на английском с существующим доменом
+                </div>
+                <div class="character-count" id="emailCount">0 символов</div>
+            </div>
+            
+            <!-- Телефон -->
+            <div class="form-group">
+                <label class="form-label" for="phone">Телефон</label>
+                <input 
+                    type="tel" 
+                    id="phone" 
+                    class="form-control" 
+                    placeholder="+1 (234) 567-89-00"
+                    pattern="^\+[1-9]\d{0,3}\s?\(?\d{1,5}\)?[\s-]?\d{1,4}[\s-]?\d{1,4}[\s-]?\d{1,4}$">
+                <div class="error-message" id="phoneError">
+                    Введите телефон в международном формате: +[код страны] [номер]
+                </div>
+            </div>
+            
+            <!-- Пароль -->
+            <div class="form-group">
+                <label class="form-label" for="password">Пароль *</label>
+                <input 
+                    type="password" 
+                    id="password" 
+                    class="form-control" 
+                    placeholder="Не менее 8 символов"
+                    required
+                    minlength="8">
+                <div class="error-message" id="passwordError">
+                    Пароль должен содержать минимум 8 символов
+                </div>
+                <div class="password-strength">
+                    <div class="strength-meter" id="passwordStrength"></div>
+                </div>
+                <div class="character-count" id="passwordCount">0 символов</div>
+            </div>
+            
+            <!-- Подтверждение пароля -->
+            <div class="form-group">
+                <label class="form-label" for="confirmPassword">Подтверждение пароля *</label>
+                <input 
+                    type="password" 
+                    id="confirmPassword" 
+                    class="form-control" 
+                    placeholder="Повторите пароль"
+                    required>
+                <div class="error-message" id="confirmPasswordError">
+                    Пароли не совпадают
+                </div>
+            </div>
+            
+            <!-- Возраст -->
+            <div class="form-group">
+                <label class="form-label" for="age">Возраст *</label>
+                <input 
+                    type="number" 
+                    id="age" 
+                    class="form-control" 
+                    placeholder="18"
+                    min="18"
+                    max="120"
+                    required>
+                <div class="error-message" id="ageError">
+                    Возраст должен быть от 18 до 120 лет
+                </div>
+            </div>
+            
+            <!-- Согласие -->
+            <div class="form-group">
+                <label class="form-label">
+                    <input type="checkbox" id="agree" required>
+                    Я согласен с условиями использования *
+                </label>
+                <div class="error-message" id="agreeError">
+                    Необходимо согласие с условиями
+                </div>
+            </div>
+            
+            <div class="form-footer">
+                <button type="button" class="btn btn-secondary" id="resetBtn">
+                    Очистить форму
+                </button>
+                <button type="submit" class="btn btn-primary">
+                    Зарегистрироваться
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Модальное окно успешной регистрации -->
+    <div id="registrationSuccess" class="registration-success">
+        <div class="success-card">
+            <div class="success-icon">✅</div>
+            <h2 class="success-title">Регистрация успешно завершена!</h2>
+            <p class="success-text">
+                Поздравляем! Ваш аккаунт был успешно создан. 
+                Вы можете войти в систему, используя указанные данные.
+            </p>
+            
+            <div class="user-data" id="userData">
+                <!-- Данные пользователя будут заполнены динамически -->
+            </div>
+            
+            <div class="success-actions">
+                <button class="btn-success btn-continue" id="continueBtn">
+                    Продолжить
+                </button>
+                <button class="btn-success btn-close" id="closeSuccessBtn">
+                    Закрыть
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('registrationForm');
+            const successMessage = document.getElementById('successMessage');
+            const registrationSuccess = document.getElementById('registrationSuccess');
+            const userData = document.getElementById('userData');
+            
+            // Элементы формы
+            const nameInput = document.getElementById('name');
+            const emailInput = document.getElementById('email');
+            const phoneInput = document.getElementById('phone');
+            const passwordInput = document.getElementById('password');
+            const confirmPasswordInput = document.getElementById('confirmPassword');
+            const ageInput = document.getElementById('age');
+            const agreeInput = document.getElementById('agree');
+            
+            // Элементы для отображения ошибок
+            const nameError = document.getElementById('nameError');
+            const emailError = document.getElementById('emailError');
+            const phoneError = document.getElementById('phoneError');
+            const passwordError = document.getElementById('passwordError');
+            const confirmPasswordError = document.getElementById('confirmPasswordError');
+            const ageError = document.getElementById('ageError');
+            const agreeError = document.getElementById('agreeError');
+            
+            // Счетчики символов и подсказки
+            const nameCount = document.getElementById('nameCount');
+            const emailCount = document.getElementById('emailCount');
+            const passwordCount = document.getElementById('passwordCount');
+            const passwordStrength = document.getElementById('passwordStrength');
+            const nameHint = document.getElementById('nameHint');
+
+            // Популярные реальные домены
+            const validDomains = [
+                // Общие домены верхнего уровня
+                'com', 'org', 'net', 'edu', 'gov', 'mil', 'info', 'biz', 'io',
+                // Национальные домены
+                'ru', 'рф', 'su', 'by', 'ua', 'kz', 'az', 'am', 'ge', 'md', 'tj', 'tm', 'uz',
+                'de', 'fr', 'it', 'es', 'pl', 'nl', 'se', 'no', 'fi', 'dk', 'cz', 'sk', 'hu',
+                'ro', 'bg', 'gr', 'tr', 'il', 'ae', 'sa', 'qa', 'kw', 'om', 'bh', 'jo', 'lb',
+                'eg', 'ma', 'tn', 'dz', 'ly', 'sd', 'ye', 'sy', 'iq', 'ir', 'af', 'pk', 'in',
+                'bd', 'lk', 'np', 'bt', 'mv', 'id', 'my', 'sg', 'th', 'vn', 'ph', 'kr', 'jp',
+                'cn', 'tw', 'hk', 'mo', 'au', 'nz', 'ca', 'us', 'mx', 'br', 'ar', 'cl', 'pe',
+                'co', 've', 'ec', 'uy', 'py', 'bo', 'cr', 'pa', 'do', 'pr', 'cu', 'jm', 'ht',
+                // Другие популярные
+                'me', 'co', 'ai', 'app', 'dev', 'tech', 'online', 'store', 'shop', 'blog',
+                'site', 'website', 'space', 'digital', 'cloud', 'host', 'services', 'solutions',
+                'media', 'news', 'events', 'travel', 'club', 'life', 'work', 'studio', 'design',
+                'art', 'music', 'photo', 'video', 'film', 'tv', 'radio', 'book', 'news',
+                'mail', 'gmail', 'yandex', 'yahoo', 'outlook', 'hotmail', 'protonmail', 'aol'
+            ];
+
+            // Популярные почтовые сервисы
+            const popularMailServices = [
+                'gmail.com', 'mail.ru', 'yandex.ru', 'yahoo.com', 'outlook.com', 'hotmail.com',
+                'icloud.com', 'protonmail.com', 'aol.com', 'zoho.com', 'gmx.com', 'yandex.ua',
+                'ukr.net', 'rambler.ru', 'list.ru', 'bk.ru', 'inbox.ru', 'ya.ru', 'yandex.com',
+                'mail.ua', 'meta.ua', 'i.ua', 'bigmir.net', 'email.ua', 'ex.ua'
+            ];
+
+            // Карта форматов телефонов по странам
+            const phoneFormats = {
+                '1': { // США, Канада
+                    pattern: /^\+1\s?(\(\d{3}\)|\d{3})[\s\-]?\d{3}[\s\-]?\d{4}$/,
+                    format: function(number) {
+                        const digits = number.replace(/\D/g, '');
+                        if (digits.length >= 10) {
+                            return `+1 (${digits.substring(1, 4)}) ${digits.substring(4, 7)}-${digits.substring(7, 11)}`;
+                        }
+                        return number;
+                    },
+                    placeholder: '+1 (234) 567-8900',
+                    example: '+1 (234) 567-8900'
+                },
+                '7': { // Россия, Казахстан
+                    pattern: /^\+7\s?\(?\d{3}\)?\s?\d{3}[\s\-]?\d{2}[\s\-]?\d{2}$/,
+                    format: function(number) {
+                        const digits = number.replace(/\D/g, '');
+                        if (digits.length >= 10) {
+                            return `+7 (${digits.substring(1, 4)}) ${digits.substring(4, 7)}-${digits.substring(7, 9)}-${digits.substring(9, 11)}`;
+                        }
+                        return number;
+                    },
+                    placeholder: '+7 (999) 123-45-67',
+                    example: '+7 (999) 123-45-67'
+                },
+                '44': { // Великобритания
+                    pattern: /^\+44\s?\d{4}[\s\-]?\d{6}$/,
+                    format: function(number) {
+                        const digits = number.replace(/\D/g, '');
+                        if (digits.length >= 11) {
+                            return `+44 ${digits.substring(2, 6)} ${digits.substring(6, 12)}`;
+                        }
+                        return number;
+                    },
+                    placeholder: '+44 7911 123456',
+                    example: '+44 7911 123456'
+                },
+                '49': { // Германия
+                    pattern: /^\+49\s?\d{4}[\s\-]?\d{6,7}$/,
+                    format: function(number) {
+                        const digits = number.replace(/\D/g, '');
+                        if (digits.length >= 11) {
+                            return `+49 ${digits.substring(2, 6)} ${digits.substring(6)}`;
+                        }
+                        return number;
+                    },
+                    placeholder: '+49 1521 1234567',
+                    example: '+49 1521 1234567'
+                },
+                '33': { // Франция
+                    pattern: /^\+33\s?[1-9]\d{8}$/,
+                    format: function(number) {
+                        const digits = number.replace(/\D/g, '');
+                        if (digits.length >= 11) {
+                            return `+33 ${digits.substring(2, 4)} ${digits.substring(4, 6)} ${digits.substring(6, 8)} ${digits.substring(8, 10)}`;
+                        }
+                        return number;
+                    },
+                    placeholder: '+33 1 23 45 67 89',
+                    example: '+33 1 23 45 67 89'
+                },
+                '81': { // Япония
+                    pattern: /^\+81\s?\d{1,4}[\s\-]?\d{4}[\s\-]?\d{4}$/,
+                    format: function(number) {
+                        const digits = number.replace(/\D/g, '');
+                        if (digits.length >= 11) {
+                            return `+81 ${digits.substring(2, 6)} ${digits.substring(6, 10)} ${digits.substring(10)}`;
+                        }
+                        return number;
+                    },
+                    placeholder: '+81 90 1234 5678',
+                    example: '+81 90 1234 5678'
+                },
+                '86': { // Китай
+                    pattern: /^\+86\s?1[3-9]\d{9}$/,
+                    format: function(number) {
+                        const digits = number.replace(/\D/g, '');
+                        if (digits.length >= 13) {
+                            return `+86 ${digits.substring(2, 5)} ${digits.substring(5, 9)} ${digits.substring(9)}`;
+                        }
+                        return number;
+                    },
+                    placeholder: '+86 138 1234 5678',
+                    example: '+86 138 1234 5678'
+                },
+                '91': { // Индия
+                    pattern: /^\+91\s?[6-9]\d{9}$/,
+                    format: function(number) {
+                        const digits = number.replace(/\D/g, '');
+                        if (digits.length >= 12) {
+                            return `+91 ${digits.substring(2, 5)} ${digits.substring(5, 8)} ${digits.substring(8)}`;
+                        }
+                        return number;
+                    },
+                    placeholder: '+91 98765 43210',
+                    example: '+91 98765 43210'
+                }
+            };
+
+            // Функция для определения кода страны из номера
+            function detectCountryCode(phoneNumber) {
+                if (!phoneNumber) return null;
+                
+                const digits = phoneNumber.replace(/\D/g, '');
+                
+                // Проверяем самые длинные коды сначала
+                const sortedCodes = Object.keys(phoneFormats).sort((a, b) => b.length - a.length);
+                
+                for (let code of sortedCodes) {
+                    if (digits.startsWith(code)) {
+                        return code;
+                    }
+                }
+                
+                return null;
+            }
+
+            // Функция для автоматического форматирования номера
+            function autoFormatPhoneNumber(input) {
+                let value = input.replace(/\D/g, '');
+                
+                if (!value) return '';
+                
+                // Определяем код страны
+                const countryCode = detectCountryCode(value);
+                
+                if (!countryCode) {
+                    // Если код страны не определен, просто возвращаем с плюсом
+                    return '+' + value;
+                }
+                
+                // Применяем форматирование для определенной страны
+                const formatConfig = phoneFormats[countryCode];
+                return formatConfig.format('+' + value);
+            }
+
+            // Функция для проверки телефона с учетом страны
+            function isValidPhoneInternational(phone) {
+                if (!phone || !phone.trim()) {
+                    return { valid: true, error: null }; // Необязательное поле
+                }
+                
+                // Определяем код страны
+                const countryCode = detectCountryCode(phone);
+                
+                if (!countryCode) {
+                    return { 
+                        valid: false, 
+                        error: 'Неопределенный код страны. Введите телефон в международном формате: +[код страны] [номер]' 
+                    };
+                }
+                
+                // Проверяем по формату страны
+                const formatConfig = phoneFormats[countryCode];
+                if (!formatConfig.pattern.test(phone)) {
+                    return { 
+                        valid: false, 
+                        error: `Некорректный формат телефона для страны с кодом +${countryCode}. Пример: ${formatConfig.example}` 
+                    };
+                }
+                
+                return { valid: true, error: null };
+            }
+
+            // Функция для проверки имени на любом языке
+            function isValidName(input) {
+                if (!input || !input.trim()) {
+                    return false;
+                }
+                
+                const trimmed = input.trim();
+                
+                // Проверка длины
+                if (trimmed.length < 2 || trimmed.length > 50) {
+                    return false;
+                }
+                
+                // Разбиваем на части (для ФИО)
+                const parts = trimmed.split(' ').filter(part => part.length > 0);
+                
+                // Проверяем каждую часть
+                for (let part of parts) {
+                    // Проверяем на наличие цифр и специальных символов
+                    if (/[0-9@#$%^&*_+=|<>?~\\/\[\]]/.test(part)) {
+                        return false;
+                    }
+                    
+                    // Проверяем, что используются только буквы и дефис (для любых языков)
+                    if (!/^[\p{L}\-']+$/u.test(part)) {
+                        return false;
+                    }
+                    
+                    // Проверяем, что имя не слишком короткое
+                    if (part.replace(/[-']/g, '').length < 2) {
+                        return false;
+                    }
+                }
+                
+                return true;
+            }
+
+            // Функция для проверки корректности email
+            function isValidEmail(email) {
+                if (!email) return false;
+                
+                // Проверка формата email
+                const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+                if (!emailRegex.test(email)) {
+                    return false;
+                }
+                
+                // Проверка на русские буквы в локальной части
+                if (/[а-яА-ЯёЁ]/.test(email.split('@')[0])) {
+                    return false;
+                }
+                
+                // Проверка домена
+                const domain = email.split('@')[1].toLowerCase();
+                
+                // Проверка популярных почтовых сервисов
+                if (popularMailServices.includes(domain)) {
+                    return true;
+                }
+                
+                // Проверка общего TLD
+                const tld = domain.split('.').pop();
+                if (validDomains.includes(tld)) {
+                    return true;
+                }
+                
+                return false;
+            }
+
+            // Функция для проверки существования домена почтового сервиса
+            function checkMailServiceDomain(email) {
+                if (!email) return { valid: false, error: 'Email пустой' };
+                
+                const domain = email.split('@')[1];
+                if (!domain) return { valid: false, error: 'Некорректный формат email' };
+                
+                const domainLower = domain.toLowerCase();
+                
+                // Проверяем популярные опечатки
+                const commonTypos = {
+                    'gmai.com': 'gmail.com',
+                    'gmal.com': 'gmail.com',
+                    'gmaill.com': 'gmail.com',
+                    'gmil.com': 'gmail.com',
+                    'yandex.r': 'yandex.ru',
+                    'yande.ru': 'yandex.ru',
+                    'yandex.ry': 'yandex.ru',
+                    'mail.r': 'mail.ru',
+                    'mai.ru': 'mail.ru',
+                    'mal.ru': 'mail.ru',
+                    'yaho.com': 'yahoo.com',
+                    'yahu.com': 'yahoo.com',
+                    'outlok.com': 'outlook.com',
+                    'outlook.cm': 'outlook.com',
+                    'hotmal.com': 'hotmail.com',
+                    'hotmai.com': 'hotmail.com'
+                };
+                
+                if (commonTypos[domainLower]) {
+                    return { 
+                        valid: false, 
+                        error: `Возможно вы имели в виду: ${email.split('@')[0]}@${commonTypos[domainLower]}` 
+                    };
+                }
+                
+                // Проверяем, существует ли домен
+                if (!popularMailServices.some(service => domainLower === service) &&
+                    !validDomains.includes(domainLower.split('.').pop())) {
+                    return { 
+                        valid: false, 
+                        error: 'Некорректный почтовый сервис или домен. Используйте существующий почтовый сервис (gmail.com, yandex.ru и т.д.)' 
+                    };
+                }
+                
+                return { valid: true, error: null };
+            }
+
+            // Функция для предложения правильного email
+            function suggestEmailCorrection(email) {
+                if (!email) return null;
+                
+                const [localPart, domainPart] = email.split('@');
+                if (!localPart || !domainPart) return null;
+                
+                let correctedDomain = domainPart.toLowerCase();
+                const tld = correctedDomain.split('.').pop();
+                
+                // Проверяем популярные опечатки
+                const commonTypos = {
+                    'gmai.com': 'gmail.com',
+                    'gmal.com': 'gmail.com',
+                    'gmaill.com': 'gmail.com',
+                    'gmil.com': 'gmail.com',
+                    'yandex.r': 'yandex.ru',
+                    'yande.ru': 'yandex.ru',
+                    'yandex.ry': 'yandex.ru',
+                    'mail.r': 'mail.ru',
+                    'mai.ru': 'mail.ru',
+                    'mal.ru': 'mail.ru',
+                    'yaho.com': 'yahoo.com',
+                    'yahu.com': 'yahoo.com',
+                    'outlok.com': 'outlook.com',
+                    'outlook.cm': 'outlook.com',
+                    'hotmal.com': 'hotmail.com',
+                    'hotmai.com': 'hotmail.com'
+                };
+                
+                if (commonTypos[correctedDomain]) {
+                    return `${localPart}@${commonTypos[correctedDomain]}`;
+                }
+                
+                // Проверяем TLD
+                if (!validDomains.includes(tld)) {
+                    // Ищем похожий TLD
+                    for (let validTld of validDomains) {
+                        if (validTld.startsWith(tld.charAt(0)) && validTld.length === tld.length) {
+                            return `${localPart}@${correctedDomain.slice(0, -tld.length)}${validTld}`;
+                        }
+                    }
+                }
+                
+                return null;
+            }
+
+            // Валидаторы
+            const validators = {
+                name: {
+                    validate: (value) => {
+                        if (!value.trim()) return 'Имя обязательно для заполнения';
+                        
+                        if (!isValidName(value)) {
+                            return 'Имя должно содержать от 2 до 50 буквенных символов любого языка, без цифр и специальных символов';
+                        }
+                        
+                        return null;
+                    }
+                },
+                
+                email: {
+                    validate: (value) => {
+                        if (!value) return 'Email обязателен для заполнения';
+                        
+                        // Проверка формата
+                        if (!isValidEmail(value)) {
+                            const suggestion = suggestEmailCorrection(value);
+                            if (suggestion) {
+                                return `Некорректный email. Возможно вы имели в виду: ${suggestion}`;
+                            }
+                            return 'Введите корректный email на английском (например: example@gmail.com)';
+                        }
+                        
+                        // Проверка почтового сервиса
+                        const domainCheck = checkMailServiceDomain(value);
+                        if (!domainCheck.valid) {
+                            return domainCheck.error;
+                        }
+                        
+                        return null;
+                    }
+                },
+                
+                phone: {
+                    validate: (value) => {
+                        if (!value.trim()) return null;
+                        
+                        const validation = isValidPhoneInternational(value);
+                        if (!validation.valid) {
+                            return validation.error;
+                        }
+                        
+                        return null;
+                    }
+                },
+                
+                password: {
+                    validate: (value) => {
+                        if (!value) return 'Пароль обязателен для заполнения';
+                        if (value.length < 8) return 'Пароль должен содержать минимум 8 символов';
+                        
+                        let strength = 0;
+                        if (/[a-z]/.test(value)) strength++;
+                        if (/[A-Z]/.test(value)) strength++;
+                        if (/[0-9]/.test(value)) strength++;
+                        if (/[^a-zA-Z0-9]/.test(value)) strength++;
+                        
+                        if (strength < 3) {
+                            return 'Пароль должен содержать буквы в разных регистрах, цифры и специальные символы';
+                        }
+                        return null;
+                    },
+                    
+                    checkStrength: (value) => {
+                        if (!value) return '';
+                        
+                        let strength = 0;
+                        if (value.length >= 8) strength++;
+                        if (/[a-z]/.test(value)) strength++;
+                        if (/[A-Z]/.test(value)) strength++;
+                        if (/[0-9]/.test(value)) strength++;
+                        if (/[^a-zA-Z0-9]/.test(value)) strength++;
+                        
+                        passwordStrength.className = 'strength-meter';
+                        
+                        if (strength <= 2) {
+                            passwordStrength.classList.add('strength-weak');
+                            return 'слабый';
+                        } else if (strength <= 4) {
+                            passwordStrength.classList.add('strength-medium');
+                            return 'средний';
+                        } else {
+                            passwordStrength.classList.add('strength-strong');
+                            return 'сильный';
+                        }
+                    }
+                },
+                
+                confirmPassword: {
+                    validate: (value) => {
+                        if (!value) return 'Подтверждение пароля обязательно';
+                        if (value !== passwordInput.value) return 'Пароли не совпадают';
+                        return null;
+                    }
+                },
+                
+                age: {
+                    validate: (value) => {
+                        if (!value) return 'Возраст обязателен для заполнения';
+                        const age = parseInt(value);
+                        if (isNaN(age)) return 'Возраст должен быть числом';
+                        if (age < 18) return 'Минимальный возраст - 18 лет';
+                        if (age > 120) return 'Введите корректный возраст';
+                        return null;
+                    }
+                },
+                
+                agree: {
+                    validate: (checked) => {
+                        if (!checked) return 'Необходимо согласие с условиями';
+                        return null;
+                    }
+                }
+            };
+            
+            // Функция отображения ошибки
+            function showError(input, errorElement, message) {
+                input.classList.remove('success');
+                input.classList.add('error');
+                errorElement.textContent = message;
+                errorElement.classList.add('show');
+            }
+            
+            // Функция отображения успеха
+            function showSuccess(input, errorElement) {
+                input.classList.remove('error');
+                input.classList.add('success');
+                errorElement.classList.remove('show');
+            }
+            
+            // Функция валидации поля
+            function validateField(fieldName, input, errorElement) {
+                const validator = validators[fieldName];
+                let value;
+                
+                if (fieldName === 'agree') {
+                    value = input.checked;
+                } else {
+                    value = input.value;
+                }
+                
+                const error = validator.validate(value);
+                
+                if (error) {
+                    showError(input, errorElement, error);
+                    return false;
+                } else {
+                    showSuccess(input, errorElement);
+                    return true;
+                }
+            }
+            
+            // Функция отображения успешной регистрации
+            function showRegistrationSuccess() {
+                const userDataHTML = `
+                    <div class="user-data-item">
+                        <span class="data-label">Имя:</span>
+                        <span class="data-value">${nameInput.value}</span>
+                    </div>
+                    <div class="user-data-item">
+                        <span class="data-label">Email:</span>
+                        <span class="data-value">${emailInput.value}</span>
+                    </div>
+                    <div class="user-data-item">
+                        <span class="data-label">Телефон:</span>
+                        <span class="data-value">${phoneInput.value || 'Не указан'}</span>
+                    </div>
+                    <div class="user-data-item">
+                        <span class="data-label">Возраст:</span>
+                        <span class="data-value">${ageInput.value} лет</span>
+                    </div>
+                    <div class="user-data-item">
+                        <span class="data-label">Дата регистрации:</span>
+                        <span class="data-value">${new Date().toLocaleDateString('ru-RU')}</span>
+                    </div>
+                `;
+                
+                userData.innerHTML = userDataHTML;
+                registrationSuccess.classList.add('show');
+                document.body.style.overflow = 'hidden';
+            }
+            
+            // События для поля имени
+            nameInput.addEventListener('input', function() {
+                validateField('name', nameInput, nameError);
+                nameCount.textContent = `${this.value.length}/50`;
+                
+                if (this.value.length > 0) {
+                    nameHint.classList.add('show');
+                } else {
+                    nameHint.classList.remove('show');
+                }
+            });
+            
+            nameInput.addEventListener('blur', function() {
+                validateField('name', nameInput, nameError);
+                nameHint.classList.remove('show');
+            });
+            
+            nameInput.addEventListener('focus', function() {
+                if (this.value.length > 0) {
+                    nameHint.classList.add('show');
+                }
+            });
+            
+            // События для поля email
+            emailInput.addEventListener('input', function() {
+                validateField('email', emailInput, emailError);
+                emailCount.textContent = `${this.value.length} символов`;
+                
+                // Проверяем наличие русских букв
+                if (/[а-яА-ЯёЁ]/.test(this.value)) {
+                    showError(emailInput, emailError, 'Email должен содержать только английские буквы');
+                }
+            });
+            
+            emailInput.addEventListener('blur', function() {
+                validateField('email', emailInput, emailError);
+            });
+            
+            // События для поля телефона
+            phoneInput.addEventListener('input', function() {
+                // Сохраняем позицию курсора
+                const cursorPosition = this.selectionStart;
+                const originalLength = this.value.length;
+                
+                // Автоматическое форматирование
+                const formatted = autoFormatPhoneNumber(this.value);
+                
+                if (formatted !== this.value) {
+                    this.value = formatted;
+                    
+                    // Восстанавливаем позицию курсора с учетом добавленных символов
+                    const newLength = this.value.length;
+                    const lengthDiff = newLength - originalLength;
+                    const newCursorPosition = cursorPosition + lengthDiff;
+                    
+                    this.setSelectionRange(newCursorPosition, newCursorPosition);
+                }
+                
+                // Валидация в реальном времени
+                const error = validators.phone.validate(this.value);
+                if (error) {
+                    showError(phoneInput, phoneError, error);
+                } else {
+                    showSuccess(phoneInput, phoneError);
+                }
+            });
+            
+            phoneInput.addEventListener('blur', function() {
+                // При потере фокуса применяем полное форматирование
+                if (this.value.trim()) {
+                    const formatted = autoFormatPhoneNumber(this.value);
+                    if (formatted !== this.value) {
+                        this.value = formatted;
+                    }
+                }
+                
+                validateField('phone', phoneInput, phoneError);
+            });
+            
+            // События для поля пароля
+            passwordInput.addEventListener('input', function() {
+                validateField('password', passwordInput, passwordError);
+                const strength = validators.password.checkStrength(this.value);
+                passwordCount.textContent = `${this.value.length} символов (${strength})`;
+                passwordCount.className = 'character-count';
+                
+                if (strength === 'слабый') {
+                    passwordCount.classList.add('error');
+                } else if (strength === 'средний') {
+                    passwordCount.classList.add('warning');
+                }
+                
+                if (confirmPasswordInput.value) {
+                    validateField('confirmPassword', confirmPasswordInput, confirmPasswordError);
+                }
+            });
+            
+            passwordInput.addEventListener('blur', function() {
+                validateField('password', passwordInput, passwordError);
+            });
+            
+            // События для поля подтверждения пароля
+            confirmPasswordInput.addEventListener('input', function() {
+                validateField('confirmPassword', confirmPasswordInput, confirmPasswordError);
+            });
+            
+            confirmPasswordInput.addEventListener('blur', function() {
+                validateField('confirmPassword', confirmPasswordInput, confirmPasswordError);
+            });
+            
+            // События для поля возраста
+            ageInput.addEventListener('blur', function() {
+                validateField('age', ageInput, ageError);
+            });
+            
+            // События для чекбокса согласия
+            agreeInput.addEventListener('change', function() {
+                validateField('agree', agreeInput, agreeError);
+            });
+            
+            // Валидация всей формы
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                let isValid = true;
+                
+                if (!validateField('name', nameInput, nameError)) isValid = false;
+                if (!validateField('email', emailInput, emailError)) isValid = false;
+                if (!validateField('phone', phoneInput, phoneError)) isValid = false;
+                if (!validateField('password', passwordInput, passwordError)) isValid = false;
+                if (!validateField('confirmPassword', confirmPasswordInput, confirmPasswordError)) isValid = false;
+                if (!validateField('age', ageInput, ageError)) isValid = false;
+                if (!validateField('agree', agreeInput, agreeError)) isValid = false;
+                
+                if (isValid) {
+                    showRegistrationSuccess();
+                }
+            });
+            
+            // Кнопка сброса
+            document.getElementById('resetBtn').addEventListener('click', function() {
+                form.reset();
+                document.querySelectorAll('.form-control').forEach(input => {
+                    input.classList.remove('success', 'error');
+                });
+                document.querySelectorAll('.error-message').forEach(error => {
+                    error.classList.remove('show');
+                });
+                passwordStrength.className = 'strength-meter';
+                passwordCount.textContent = '0 символов';
+                nameCount.textContent = '0/50';
+                emailCount.textContent = '0 символов';
+                nameHint.classList.remove('show');
+                successMessage.classList.remove('show');
+            });
+            
+            // Кнопки в модальном окне
+            document.getElementById('continueBtn').addEventListener('click', function() {
+                registrationSuccess.classList.remove('show');
+                document.body.style.overflow = 'auto';
+                
+                form.reset();
+                document.querySelectorAll('.form-control').forEach(input => {
+                    input.classList.remove('success', 'error');
+                });
+                document.querySelectorAll('.error-message').forEach(error => {
+                    error.classList.remove('show');
+                });
+                passwordStrength.className = 'strength-meter';
+                passwordCount.textContent = '0 символов';
+                nameCount.textContent = '0/50';
+                emailCount.textContent = '0 символов';
+                nameHint.classList.remove('show');
+            });
+            
+            document.getElementById('closeSuccessBtn').addEventListener('click', function() {
+                registrationSuccess.classList.remove('show');
+                document.body.style.overflow = 'auto';
+            });
+            
+            registrationSuccess.addEventListener('click', function(e) {
+                if (e.target === registrationSuccess) {
+                    registrationSuccess.classList.remove('show');
+                    document.body.style.overflow = 'auto';
+                }
+            });
+            
+            // Инициализация счетчиков
+            nameCount.textContent = `0/50`;
+            emailCount.textContent = `0 символов`;
+            passwordCount.textContent = `0 символов`;
+        });
+    </script>
+</body>
+</html>
